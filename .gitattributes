@@ -1,0 +1,2 @@
+# Count the .inc include files as Assembly in GitHub language stats
+*.inc linguist-language=Assembly
