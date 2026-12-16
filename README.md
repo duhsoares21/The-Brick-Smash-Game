@@ -5,7 +5,7 @@ A brick-breaker game written by hand in x86-64 Assembly (NASM), using SDL3 for t
 > **Work in progress:** the game is still being developed, and more levels and features are on the way.
 
 <p align="center">
-  <img src="docs/brick-smash.png" alt="Brick Smash gameplay" height="420">
+  <img width="536" height="794" alt="bs" src="https://github.com/user-attachments/assets/2aa89c11-a8ae-4e52-9a97-bb55025688ae" />
 </p>
 
 ## Features
