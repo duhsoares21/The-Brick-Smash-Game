@@ -156,8 +156,7 @@ section .bss
 section .text
 
 create_window:
-    push rbp
-    mov rbp, rsp
+    
 
     ; --------------------------------------------------
     ; SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)

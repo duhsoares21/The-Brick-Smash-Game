@@ -60,7 +60,7 @@ section .bss
 
 section .data
     current_level dd 1
-    total_levels dd 3
+    total_levels dd 4
 
     target_framerate dd 144
 
