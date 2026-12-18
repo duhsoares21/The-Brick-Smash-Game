@@ -20,8 +20,6 @@ extern set_state
 extern state_machine
 extern current_state
 
-extern current_power
-
 extern paddle_rect
 
 extern speed
@@ -89,15 +87,6 @@ input:
 
     cmp byte [rax + SDL_SCANCODE_RIGHT], 0
     jne .right_pressed
-
-    cmp byte [rax + SDL_SCANCODE_1], 0
-    jne .one_pressed
-
-    cmp byte [rax + SDL_SCANCODE_2], 0
-    jne .two_pressed
-
-    cmp byte [rax + SDL_SCANCODE_3], 0
-    jne .three_pressed
     
     jmp .done
     
@@ -165,23 +154,7 @@ input:
         movss xmm0, [paddle_rect + SDL_FRect.x]
         addss xmm0, xmm1
         movss [paddle_rect + SDL_FRect.x], xmm0
-        
-        jmp .done
-        
-.one_pressed:   
-    mov eax, POWER_3_BALLS
-    mov [current_power], eax
-    jmp .done
-
-.two_pressed:
-    mov eax, POWER_STICKY_PADDLE
-    mov [current_power], eax
-    jmp .done
-
-.three_pressed:
-    mov eax, POWER_LARGE_PADDLE
-    mov [current_power], eax
-            
+                    
 .done:
     pop rbp
     ret

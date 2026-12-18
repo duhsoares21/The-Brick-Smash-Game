@@ -345,22 +345,20 @@ SpawnPowerup:
     ucomiss xmm5, dword [active_capsule_y1]
     jne .end
 
-    ;mov rdi, 2
-    ;call RandomRange
+    mov rdi, 2
+    call RandomRange
     
-    ;cmp eax, 0
-    ;je .end
+    cmp eax, 0
+    je .end
 
-    ;mov rdi, 3
-    ;call RandomRange
+    mov rdi, 3
+    call RandomRange
 
-    ;cmp eax, 2
-    ;jg .end
+    cmp eax, 2
+    jg .end
 
-    ;inc eax
+    inc eax
     
-    mov eax, POWER_3_BALLS
-
     cmp eax, POWER_3_BALLS
     je .color_3_balls
 
