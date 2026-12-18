@@ -308,6 +308,8 @@ Power_Sticky_Paddle_Proc:
     mov rbp, rsp
 
     call Reset_Powers
+    
+    mov dword [previous_power], POWER_STICKY_PADDLE
 
     mov eax, [default_paddle_blocks_quantity]
     mov [paddle_current_blocks_quantity], eax
@@ -323,6 +325,8 @@ Power_Large_Paddle_Proc:
     mov rbp, rsp
 
     call Reset_Powers
+    
+    mov dword [previous_power], POWER_LARGE_PADDLE
 
     mov eax, [large_paddle_blocks_quantity]
     mov [paddle_current_blocks_quantity], eax
