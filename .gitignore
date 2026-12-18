@@ -1,6 +1,9 @@
 external/
 build/
 .idea/
+.vscode/
 .asmdbg/
+out/
+.groupcode/
 cmake-build-debug/
 cmake-build-asmdbg/

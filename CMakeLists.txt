@@ -140,6 +140,7 @@ target_link_libraries(SDL3_gfx_static PRIVATE
 # ============================================================
 add_executable(BrickSmash
         src/main.asm
+        src/util.asm
         src/audio.asm
         src/window.asm
         src/main_menu.asm

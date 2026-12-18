@@ -82,6 +82,11 @@ SYSV int filledCircleRGBA_sysv(SDL_Renderer *renderer, float x, float y, float r
     return filledCircleRGBA(renderer, x, y, rad, r, g, b, a);
 }
 
+SYSV int roundedBoxRGBA_sysv(SDL_Renderer *renderer, float x1, float y1, float x2, float y2, float rad, Uint8 r, Uint8 g, Uint8 b, Uint8 a) 
+{
+    return roundedBoxRGBA(renderer, x1, y1, x2, y2, rad, r, g, b, a);
+}
+
 /* =========== SDL AUDIO ============ */
 
 SYSV void SDL_free_sysv(void *mem)

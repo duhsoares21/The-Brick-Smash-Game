@@ -10,15 +10,27 @@ default rel
     extern SDL_SetRenderDrawColor_sysv
     extern SDL_RenderFillRect_sysv
     extern filledCircleRGBA_sysv
+    extern roundedBoxRGBA_sysv
 
     %define SDL_SetRenderDrawColor        SDL_SetRenderDrawColor_sysv
     %define SDL_RenderFillRect            SDL_RenderFillRect_sysv
     %define filledCircleRGBA              filledCircleRGBA_sysv
+    %define roundedBoxRGBA                    roundedBoxRGBA_sysv
 %else
     extern SDL_SetRenderDrawColor
     extern SDL_RenderFillRect
     extern filledCircleRGBA
+    extern roundedBoxRGBA
 %endif
+
+extern active_capsule_x1
+extern active_capsule_y1
+extern active_capsule_x2
+extern active_capsule_y2
+extern active_capsule_rad
+extern active_capsule_color
+
+extern MovePowerUp
 
 extern renderer
 extern current_state
@@ -457,7 +469,7 @@ Render:
                 mov eax, [level_brick_count]
 
                 cmp [render_brick_counter], eax
-                je Continue_draw
+                je .draw_powerups
 
                 lea r9, [bricks_hits]
                 mov eax, [render_brick_counter]
@@ -506,6 +518,24 @@ Render:
                 .increment:
                     inc dword [render_brick_counter]
                     jmp .draw_next_brick
+        
+        .draw_powerups:
+        
+            mov rdi, [renderer]
+            
+            movss xmm0, [active_capsule_x1]
+            movss xmm1, [active_capsule_y1]
+            movss xmm2, [active_capsule_x2]
+            movss xmm3, [active_capsule_y2]
+            movss xmm4, [active_capsule_rad]
+            
+            movzx esi, byte [active_capsule_color + SDL_Color.r]
+            movzx edx, byte [active_capsule_color + SDL_Color.g]
+            movzx ecx, byte [active_capsule_color + SDL_Color.b]
+            movzx r8d, byte [active_capsule_color + SDL_Color.a]
+            
+            call roundedBoxRGBA           
+            call MovePowerUp
 
     Continue_draw:
         pop rbp

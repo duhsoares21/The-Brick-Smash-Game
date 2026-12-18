@@ -30,6 +30,8 @@ extern bricks_rectangles
 extern level_brick_count
 extern destroyed_bricks
 
+extern SpawnPowerup
+
 extern delta_time
 extern paddle_rect
 
@@ -902,6 +904,24 @@ Ball_Brick_Collision:
 
         destroy_brick:
 
+            push rbp
+            mov rbp, rsp
+            
+            lea r9, [bricks_definitions]
+            mov eax, [brick_counter]
+            imul eax, BrickDefinition_size
+                        
+            movss xmm0, [r9 + rax + BrickDefinition.x]
+            movss xmm1, [r9 + rax + BrickDefinition.y]
+            
+            movss xmm2, [r9 + rax + BrickDefinition.width]
+            addss xmm2, xmm0
+            
+            movss xmm3, [r9 + rax + BrickDefinition.height]
+            addss xmm3, xmm1
+                        
+            call SpawnPowerup
+            
             lea r9, [bricks_definitions]
             mov eax, [brick_counter]
             imul eax, BrickDefinition_size
@@ -923,9 +943,7 @@ Ball_Brick_Collision:
             mov ecx, [rdx + BrickMaterial.score_points]
 
             mov edi, ecx
-            sub rsp, 8
             call AddScore
-            add rsp, 8
 
             mov eax, [score]
             cmp eax, [hiscore]
@@ -935,13 +953,12 @@ Ball_Brick_Collision:
             jmp .continue_destroy
 
             .update_hiscore:
-                sub rsp, 8
-                    call UpdateHiScore
-                add rsp, 8
+                call UpdateHiScore                
 
             .continue_destroy:
                 mov eax, [destroyed_bricks]
                 inc eax
                 mov [destroyed_bricks], eax
-
+            
+                pop rbp
                 ret

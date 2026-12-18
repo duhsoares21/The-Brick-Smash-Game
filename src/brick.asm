@@ -32,12 +32,8 @@ section .text
 Brick:
 
     ;=====================
-    ; RDI = Color
-    ; RSI = Material
-    ; RDX = Width Size In Blocks (Default = 3)
-    ; RCX = Height Size In Blocks (Default = 1)]
-    ; XMMO = X
-    ; XMM1 = Y
+    ; RDI = Level Bricks
+    ; R8D = Index
     ;=====================
 
     mov [index], r8d

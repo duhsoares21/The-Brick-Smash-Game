@@ -5,9 +5,15 @@ default rel
 %include "../includes/ball_state_machine.inc"
 %include "../includes/powerups.inc"
 
+extern RandomRange
+
 extern Resize_Paddle
 extern default_paddle_blocks_quantity
 extern paddle_current_blocks_quantity
+extern paddle_rect
+
+extern bottom_screen_limit
+extern delta_time
 
 extern balls
 extern total_balls
@@ -17,25 +23,55 @@ extern Initialize_Ball
 global current_power
 global previous_power
 global active_extra_balls
+
+global active_capsule_x1
+global active_capsule_y1
+global active_capsule_x2
+global active_capsule_y2
+global active_capsule_rad
+global active_capsule_color
+
 global PowerUps
+global SpawnPowerup
+global MovePowerUp
+
+section .bss 
+
+    ;CAPSULE
+    active_capsule_x1 resd 1
+    active_capsule_y1 resd 1
+    active_capsule_x2 resd 1
+    active_capsule_y2 resd 1
+    active_capsule_rad resd 1
+    active_capsule_color resb 4
 
 section .data
     ball_counter dd 0
     active_extra_balls dd 0
-
+    
     large_paddle_blocks_quantity dd 11
 
+    generated_power dd POWER_NONE
     current_power dd POWER_NONE
     previous_power dd POWER_NONE
     minus_one dd -1.0
     zero dd 0.0
     fifty dd 50.0
-
+    
+    ;CAPSULE 
+        
+    rad dd 12.0
+    capsule_speed dd 100.0
+       
     ball_color:
         SDL_COLOR 255,140,0,255
 
     ball_color_glow:
         SDL_COLOR 255,180,50,255
+        
+    power_3_balls_capsule_color: SDL_COLOR 255,140,0,255
+    power_sticky_paddle_capsule_color: SDL_COLOR 172, 146, 255,255
+    power_large_paddle_capsule_color: SDL_COLOR 84, 145, 89,255
 
 section .text
 
@@ -226,133 +262,140 @@ State_Machine:
 
     .end:
         ret
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        
+SpawnPowerup:
+    push rbp 
+    mov rbp, rsp
+
+    movss xmm5, [zero]
+    ucomiss xmm5, dword [active_capsule_y1]
+    jne .end
+
+    mov rdi, 2
+    call RandomRange
+    
+    cmp eax, 0
+    je .end
+
+    mov rdi, 3
+    call RandomRange
+
+    cmp eax, 2
+    jg .end
+
+    inc eax
+
+    cmp eax, POWER_3_BALLS
+    je .color_3_balls
+
+    cmp eax, POWER_STICKY_PADDLE
+    je .color_sticky_paddle
+
+    cmp eax, POWER_LARGE_PADDLE
+    je .color_large_paddle
+
+    jmp .end
+
+    .color_3_balls:
+        mov eax, [power_3_balls_capsule_color]
+        mov dword [generated_power], POWER_3_BALLS
+        
+        jmp .define_capsule
+
+    .color_sticky_paddle:
+        mov eax, [power_sticky_paddle_capsule_color]
+        mov dword [generated_power], POWER_STICKY_PADDLE
+        
+        jmp .define_capsule
+
+    .color_large_paddle:
+        mov eax, [power_large_paddle_capsule_color]
+        mov dword [generated_power], POWER_LARGE_PADDLE
+
+    .define_capsule:
+        movss dword [active_capsule_x1], xmm0
+        movss dword [active_capsule_y1], xmm1
+        movss dword [active_capsule_x2], xmm2
+        movss dword [active_capsule_y2], xmm3
+
+        movss xmm4, [rad]
+        movss dword [active_capsule_rad], xmm4
+
+        mov dword [active_capsule_color], eax
+    
+    .end:  
+        pop rbp
+        ret
+    
+MovePowerUp:
+
+    movss xmm5, [zero]
+    ucomiss xmm5, dword [active_capsule_y1]
+    je .end
+
+    ;Update Capsule Position
+    movss xmm0, [capsule_speed]
+    mulss xmm0, [delta_time]
+    
+    movss xmm1, dword [active_capsule_y1]
+    addss xmm1, xmm0
+    
+    movss dword [active_capsule_y1], xmm1
+    
+    movss xmm1, dword [active_capsule_y2]
+    addss xmm1, xmm0
+    
+    movss dword [active_capsule_y2], xmm1
+
+    ;Check if capsule passed screen bottom
+    movss xmm1, dword [active_capsule_y1]
+
+    ucomiss xmm1, [bottom_screen_limit]
+    ja .destroy_capsule
+
+    ;Start paddle collision checks
+    movss xmm1, dword [active_capsule_y2]
+    movss xmm0, [paddle_rect + SDL_FRect.y]
+
+    ;Verifica que a capsula se encontra acima da linha superior do paddle
+    ucomiss xmm1, xmm0
+    jae .check_x1
+    
+    jmp .end
+    
+    .check_x1:
+        movss xmm0, dword [active_capsule_x1]
+        movss xmm1, dword [active_capsule_x2]
+        
+        ;Verifica se o lado esquerdo da capsula está em uma posição menor que o lado direito do paddle
+        movss xmm2, [paddle_rect + SDL_FRect.w]
+        addss xmm2, [paddle_rect + SDL_FRect.x]
+        
+        ucomiss xmm0, xmm2
+        jbe .check_x2
+        
+        jmp .end
+    
+    .check_x2:    
+        ;Verifica se o lado direito da capsula está em uma posição maior que o lado esquerdo do paddle
+        ucomiss xmm1, [paddle_rect + SDL_FRect.x]
+        jae .hit_paddle
+        
+        jmp .end
+
+    ;A capsula colidiu com o paddle        
+    .hit_paddle:
+        mov eax, [generated_power]
+        mov [current_power], eax
+
+    .destroy_capsule:
+        movss xmm0, [zero]
+        movss [active_capsule_x1], xmm0
+        movss [active_capsule_y1], xmm0
+        movss [active_capsule_x2], xmm0
+        movss [active_capsule_y2], xmm0
+        movss [active_capsule_rad], xmm0
+        movss [active_capsule_color], xmm0
+    
+    .end:
+    ret
