@@ -18,9 +18,14 @@ section .text
 
 Ball_Animation:
     mov eax, [total_balls]
+    
     cmp [ball_counter_animation], eax
-
-    je .loop_end
+    jae .loop_end
+    
+    mov eax, MAX_BALLS    
+    
+    cmp [ball_counter_animation], eax
+    jae .loop_end
 
     jmp .proceed
 
