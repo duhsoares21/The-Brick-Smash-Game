@@ -145,14 +145,19 @@ Reset_Powers:
         jmp .ball_loop
 
         .deactivate_ball:
+            inc dword [ball_counter]
+            
+            cmp byte [r8 + rcx + BallDefinition.is_active], 0
+            jne .ball_loop
+             
             mov byte [r8 + rcx + BallDefinition.is_active], 0
             dec dword [active_extra_balls]
-            inc dword [ball_counter]
                
             jmp .ball_loop
 
     .end:
     mov dword [ball_counter_animation], 0
+    mov dword [active_extra_balls], 0
     mov dword [total_balls], 1
     pop rbp
     ret
