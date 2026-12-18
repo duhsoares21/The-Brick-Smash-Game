@@ -140,7 +140,6 @@ Reset_Powers:
         cmp byte [r8 + rcx + BallDefinition.is_extra], 1
         je .deactivate_ball
         
-        dec dword [active_extra_balls]
         inc dword [ball_counter]
         
         jmp .ball_loop
