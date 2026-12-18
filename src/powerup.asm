@@ -148,7 +148,7 @@ Reset_Powers:
             inc dword [ball_counter]
             
             cmp byte [r8 + rcx + BallDefinition.is_active], 0
-            jne .ball_loop
+            je .ball_loop
              
             mov byte [r8 + rcx + BallDefinition.is_active], 0
             dec dword [active_extra_balls]
