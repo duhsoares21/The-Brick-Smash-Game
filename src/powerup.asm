@@ -15,6 +15,7 @@ extern paddle_rect
 extern bottom_screen_limit
 extern delta_time
 
+extern ball_counter_animation
 extern balls
 extern total_balls
 
@@ -83,185 +84,250 @@ PowerUps:
 
 State_Machine:
     cmp dword [current_power], POWER_NONE
-    je .check_powers
+    je .check_none
 
     mov eax, [previous_power]
 
     cmp [current_power], eax
     je .end
-
+        
     .check_powers:
         cmp dword [current_power], POWER_3_BALLS
-        je .power_3_balls
+        je Power_3_Balls_Proc
 
         cmp dword [current_power], POWER_STICKY_PADDLE
-        je .power_stick_paddle
+        je Power_Sticky_Paddle_Proc
 
         cmp dword [current_power], POWER_LARGE_PADDLE
-        je .power_large_paddle
+        je Power_Large_Paddle_Proc
 
         jmp .end
-
-    .power_3_balls:
-
-        mov eax, [default_paddle_blocks_quantity]
-        mov [paddle_current_blocks_quantity], eax
-
-        sub rsp, 8
-            call Resize_Paddle
-        add rsp, 8
-
-        mov dword [previous_power], POWER_3_BALLS
-        mov dword [ball_counter], 0
-
-        .check_is_extra:
-
-            mov eax, [total_balls]
-            cmp [ball_counter], eax
-            je .create_new_ball
-
-            mov eax, [ball_counter]
-            lea r8, [balls]
-            imul eax, BallDefinition_size
-
-            cmp byte [r8 + rax + BallDefinition.is_extra], 1
-            je .check_is_active
-
-            jmp .next_ball
-
-        .check_is_active:
-            mov eax, [ball_counter]
-            lea r8, [balls]
-            imul eax, BallDefinition_size
-
-            cmp byte [r8 + rax + BallDefinition.is_active], 0
-            je .reuse_ball
-
-            jmp .next_ball
-
-        .reuse_ball:
-            mov eax, [ball_counter]
-            lea r8, [balls]
-            imul eax, BallDefinition_size
-
-            movss xmm0, [r8 + BallDefinition.x]
-
-            cmp dword [active_extra_balls], 0
-            je .adds_fifty
-
-            jmp .subs_fifty
-
-            .adds_fifty:
-                addss xmm0, [fifty]
-                movss xmm3, [r8 + BallDefinition.direction_x]
-                jmp .define_ball
-
-            .subs_fifty:
-                subss xmm0, [fifty]
-                movss xmm3, [r8 + BallDefinition.direction_x]
-                mulss xmm3, [minus_one]
-
-            .define_ball:
-                movss xmm1, [r8 + BallDefinition.y]
-                movss xmm2, [r8 + BallDefinition.radius]
-
-                movss xmm4, [r8 + BallDefinition.direction_y]
-                movss xmm5, [r8 + BallDefinition.speed]
-
-                movss [r8 + rax + BallDefinition.x], xmm0
-                movss [r8 + rax + BallDefinition.y], xmm1
-                movss [r8 + rax + BallDefinition.radius], xmm2
-                movss [r8 + rax + BallDefinition.direction_x], xmm3
-                movss [r8 + rax + BallDefinition.direction_y], xmm4
-                movss [r8 + rax + BallDefinition.speed], xmm5
-                movss xmm6, [zero]
-                movss [r8 + rax + BallDefinition.offset], xmm6
-                mov dword [r8 + rax + BallDefinition.state], BALL_STATE_FREE
-
-                mov byte [r8 + rax + BallDefinition.is_extra], 1
-                mov byte [r8 + rax + BallDefinition.is_active], 1
-
-                inc dword [active_extra_balls]
-
-                jmp .next_ball
-
-        .create_new_ball:
-
-            cmp dword [active_extra_balls], 2
-            je .end
-
-            cmp dword [total_balls], MAX_BALLS
-            jae .end
-
-            lea r8, [balls]
-
-            mov edi, [total_balls]
-
-            movss xmm0, [r8 + BallDefinition.x]
-
-            cmp dword [active_extra_balls], 0
-            je .create_adds_fifty
-
-            jmp .create_subs_fifty
-
-            .create_adds_fifty:
-                addss xmm0, [fifty]
-                movss xmm3, [r8 + BallDefinition.direction_x]
-                jmp .create_define_ball
-
-            .create_subs_fifty:
-                subss xmm0, [fifty]
-                movss xmm3, [r8 + BallDefinition.direction_x]
-                mulss xmm3, [minus_one]
-
-            .create_define_ball:
-                movss xmm1, [r8 + BallDefinition.y]
-                movss xmm2, [r8 + BallDefinition.radius]
-                movss xmm4, [r8 + BallDefinition.direction_y]
-                movss xmm5, [r8 + BallDefinition.speed]
-                movss xmm6, [zero]
-
-                mov esi, BALL_STATE_FREE
-                mov edx, 0
-
-                lea rcx, [ball_color]
-                lea r8, [ball_color_glow]
-                mov r9b, 1
-
-                sub rsp, 16
-                    mov byte [rsp + 8], 1
-                    call Initialize_Ball
-                add rsp, 16
-
-                inc dword [active_extra_balls]
-                jmp .create_new_ball
-
-        .next_ball:
-           inc dword [ball_counter]
-           jmp .check_is_extra
-
-        .power_stick_paddle:
-
-            mov eax, [default_paddle_blocks_quantity]
-            mov [paddle_current_blocks_quantity], eax
-
-            sub rsp, 8
-            call Resize_Paddle
-            add rsp, 8
-
-            ret
-
-        .power_large_paddle:
-
-            mov eax, [large_paddle_blocks_quantity]
-            mov [paddle_current_blocks_quantity], eax
-
-            sub rsp, 8
-            call Resize_Paddle
-            add rsp, 8
-
+        
+    .check_none:
+        cmp dword [previous_power], POWER_NONE
+        jne .check_powers 
+    
+        push rbp
+        mov rbp, rsp
+        
+        call Reset_Powers
+        
+        pop rbp
+        
     .end:
         ret
+
+Reset_Powers:
+    push rbp
+    mov rbp, rsp
+    
+    mov eax, [default_paddle_blocks_quantity]
+    mov [paddle_current_blocks_quantity], eax
+
+    call Resize_Paddle    
+    
+    mov dword [ball_counter], 0
+
+    .ball_loop:       
+        mov eax, dword [ball_counter]
+        cmp eax, dword [total_balls]
+        jge .end
+                 
+        lea r8, [balls]
+        mov ecx, [ball_counter]
+        imul ecx, BallDefinition_size
+        
+        cmp byte [r8 + rcx + BallDefinition.is_extra], 1
+        je .deactivate_ball
+        
+        dec dword [active_extra_balls]
+        inc dword [ball_counter]
+        
+        jmp .ball_loop
+
+        .deactivate_ball:
+            mov byte [r8 + rcx + BallDefinition.is_active], 0
+            dec dword [active_extra_balls]
+            inc dword [ball_counter]
+               
+            jmp .ball_loop
+
+    .end:
+    mov dword [ball_counter_animation], 0
+    mov dword [total_balls], 1
+    pop rbp
+    ret
+
+Power_3_Balls_Proc:
+
+   push rbp
+   mov rbp, rsp
+   
+   call Reset_Powers
+
+    mov dword [previous_power], POWER_3_BALLS
+    mov dword [ball_counter], 0
+
+    .check_is_extra:
+
+        mov eax, [total_balls]
+        cmp [ball_counter], eax
+        je .create_new_ball
+
+        mov eax, [ball_counter]
+        lea r8, [balls]
+        imul eax, BallDefinition_size
+
+        cmp byte [r8 + rax + BallDefinition.is_extra], 1
+        je .check_is_active
+
+        jmp .next_ball
+
+    .check_is_active:
+        mov eax, [ball_counter]
+        lea r8, [balls]
+        imul eax, BallDefinition_size
+
+        cmp byte [r8 + rax + BallDefinition.is_active], 0
+        je .reuse_ball
+
+        jmp .next_ball
+
+    .reuse_ball:
+        mov eax, [ball_counter]
+        lea r8, [balls]
+        imul eax, BallDefinition_size
+
+        movss xmm0, [r8 + BallDefinition.x]
+
+        cmp dword [active_extra_balls], 0
+        je .adds_fifty
+
+        jmp .subs_fifty
+
+        .adds_fifty:
+            addss xmm0, [fifty]
+            movss xmm3, [r8 + BallDefinition.direction_x]
+            jmp .define_ball
+
+        .subs_fifty:
+            subss xmm0, [fifty]
+            movss xmm3, [r8 + BallDefinition.direction_x]
+            mulss xmm3, [minus_one]
+
+        .define_ball:
+            movss xmm1, [r8 + BallDefinition.y]
+            movss xmm2, [r8 + BallDefinition.radius]
+
+            movss xmm4, [r8 + BallDefinition.direction_y]
+            movss xmm5, [r8 + BallDefinition.speed]
+
+            movss [r8 + rax + BallDefinition.x], xmm0
+            movss [r8 + rax + BallDefinition.y], xmm1
+            movss [r8 + rax + BallDefinition.radius], xmm2
+            movss [r8 + rax + BallDefinition.direction_x], xmm3
+            movss [r8 + rax + BallDefinition.direction_y], xmm4
+            movss [r8 + rax + BallDefinition.speed], xmm5
+            movss xmm6, [zero]
+            movss [r8 + rax + BallDefinition.offset], xmm6
+            mov dword [r8 + rax + BallDefinition.state], BALL_STATE_FREE
+
+            mov byte [r8 + rax + BallDefinition.is_extra], 1
+            mov byte [r8 + rax + BallDefinition.is_active], 1
+
+            inc dword [active_extra_balls]
+
+            jmp .next_ball
+
+    .create_new_ball:
+
+        cmp dword [active_extra_balls], 2
+        je .end
+
+        cmp dword [total_balls], MAX_BALLS
+        je .end
+
+        lea r8, [balls]
+
+        mov edi, [total_balls]
+
+        movss xmm0, [r8 + BallDefinition.x]
+
+        cmp dword [active_extra_balls], 0
+        je .create_adds_fifty
+
+        jmp .create_subs_fifty
+
+        .create_adds_fifty:
+            addss xmm0, [fifty]
+            movss xmm3, [r8 + BallDefinition.direction_x]
+            jmp .create_define_ball
+
+        .create_subs_fifty:
+            subss xmm0, [fifty]
+            movss xmm3, [r8 + BallDefinition.direction_x]
+            mulss xmm3, [minus_one]
+
+        .create_define_ball:
+            movss xmm1, [r8 + BallDefinition.y]
+            movss xmm2, [r8 + BallDefinition.radius]
+            movss xmm4, [r8 + BallDefinition.direction_y]
+            movss xmm5, [r8 + BallDefinition.speed]
+            movss xmm6, [zero]
+
+            mov esi, BALL_STATE_FREE
+            mov edx, 0
+
+            lea rcx, [ball_color]
+            lea r8, [ball_color_glow]
+            mov r9b, 1
+            
+            sub rbp, 8
+                mov byte [rbp+8], 1
+                call Initialize_Ball
+            add rbp, 8
+
+            inc dword [active_extra_balls]
+            jmp .create_new_ball
+
+    .next_ball:
+       inc dword [ball_counter]
+       jmp .check_is_extra
+       
+    .end:
+        pop rbp
+        ret
+
+Power_Sticky_Paddle_Proc:
+    
+    push rbp
+    mov rbp, rsp
+
+    call Reset_Powers
+
+    mov eax, [default_paddle_blocks_quantity]
+    mov [paddle_current_blocks_quantity], eax
+
+    call Resize_Paddle
+    
+    pop rbp
+    ret
+
+Power_Large_Paddle_Proc:
+
+    push rbp
+    mov rbp, rsp
+
+    call Reset_Powers
+
+    mov eax, [large_paddle_blocks_quantity]
+    mov [paddle_current_blocks_quantity], eax
+
+    call Resize_Paddle
+    
+    pop rbp
+    
+    ret
         
 SpawnPowerup:
     push rbp 
@@ -271,19 +337,21 @@ SpawnPowerup:
     ucomiss xmm5, dword [active_capsule_y1]
     jne .end
 
-    mov rdi, 2
-    call RandomRange
+    ;mov rdi, 2
+    ;call RandomRange
     
-    cmp eax, 0
-    je .end
+    ;cmp eax, 0
+    ;je .end
 
-    mov rdi, 3
-    call RandomRange
+    ;mov rdi, 3
+    ;call RandomRange
 
-    cmp eax, 2
-    jg .end
+    ;cmp eax, 2
+    ;jg .end
 
-    inc eax
+    ;inc eax
+    
+    mov eax, POWER_3_BALLS
 
     cmp eax, POWER_3_BALLS
     je .color_3_balls

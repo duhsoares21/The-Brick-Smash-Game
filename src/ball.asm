@@ -7,6 +7,11 @@ default rel
 %include "../includes/powerups.inc"
 %include "../includes/SDL_structs.inc"
 
+extern ball_counter_animation
+
+extern current_power
+extern previous_power
+
 extern score
 extern hiscore
 
@@ -87,11 +92,14 @@ ResetBalls:
     rep stosb
     
     mov dword [total_balls], 0
+    mov dword [ball_counter_animation], 0
+    mov dword [current_power], POWER_NONE
+    mov dword [previous_power], POWER_NONE
         
     ret
 
 Initialize_Ball:
-
+    
     push rbx
     push r10
 
@@ -232,6 +240,9 @@ State_Machine:
                 call Set_Ball_State
                 
                 dec dword [remaining_blue_balls]
+                
+                mov dword [current_power], POWER_NONE
+                mov dword [previous_power], POWER_NONE
                 
                 cmp dword [remaining_blue_balls], 0
                 jz .game_over

@@ -1,6 +1,6 @@
 %include "SDL_structs.inc"
 
-MAX_BALLS equ 10
+MAX_BALLS equ 3
 
 struc BallDefinition
     .x_initial          resd 1 ; float
